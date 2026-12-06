@@ -13,7 +13,7 @@ const COLORS = [
   { name: "Sage", fill: "bg-[#9ebc9b]" },
 ] as const
 
-export function KitchenartHome() {
+export function KitchenartHome({ onViewDetails }: { onViewDetails: () => void }) {
   const [color, setColor] = useState<(typeof COLORS)[number]["name"]>("Cream")
 
   return (
@@ -79,7 +79,7 @@ export function KitchenartHome() {
 
       <div className="flex flex-col gap-[12px]">
         <ActionButton variant="solid" en="Try in AR" ko="내 주방에 놓아보기" />
-        <ActionButton variant="outline" en="View details" ko="상세보기" />
+        <ActionButton variant="outline" en="View details" ko="상세보기" onClick={onViewDetails} />
       </div>
 
       <footer className="font-helvetica mt-[56px] flex justify-between text-[11px] font-medium text-[rgba(58,58,58,0.8)]">
