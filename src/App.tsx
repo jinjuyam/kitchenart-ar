@@ -48,7 +48,8 @@ export default function App() {
     // Phone: full screen. Desktop: centered 390×844 device frame.
     <div className="flex min-h-dvh items-center justify-center bg-[#d3d1cc] sm:py-8">
       <div className="relative h-dvh w-full overflow-hidden sm:h-[844px] sm:w-[390px] sm:rounded-[28px] sm:shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
-        <KitchenartHome onViewDetails={openDetail} />
+        {/* 3D entrance starts as the splash fades; rotation pauses while the detail page covers the home */}
+        <KitchenartHome onViewDetails={openDetail} active={splash !== "show" && !detail} />
         {detail && <KitchenartDetail onClose={closeDetail} />}
         {splash !== "gone" && <SplashScreen leaving={splash === "leaving"} onDone={() => setSplash("leaving")} />}
         <StatusBar dark={detail && splash === "gone"} />

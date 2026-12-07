@@ -1,10 +1,9 @@
 import { useState } from "react"
 
-import pot from "@/assets/kitchenart/cooking-pot.png"
 import line from "@/assets/kitchenart/line.svg"
 import logo from "@/assets/kitchenart/logo-small.svg"
-import shadow from "@/assets/kitchenart/pot-shadow.svg"
 import { ActionButton } from "@/components/kitchenart/ActionButton"
+import { PotViewer } from "@/components/kitchenart/PotViewer"
 import { cn } from "@/lib/utils"
 
 const COLORS = [
@@ -13,7 +12,7 @@ const COLORS = [
   { name: "Sage", fill: "bg-[#9ebc9b]" },
 ] as const
 
-export function KitchenartHome({ onViewDetails }: { onViewDetails: () => void }) {
+export function KitchenartHome({ onViewDetails, active }: { onViewDetails: () => void; active: boolean }) {
   const [color, setColor] = useState<(typeof COLORS)[number]["name"]>("Cream")
 
   return (
@@ -24,20 +23,9 @@ export function KitchenartHome({ onViewDetails }: { onViewDetails: () => void })
         Cooking Pot
       </h1>
 
-      {/* product visual: 390×280 band with soft floor shadow behind the pot */}
+      {/* product visual: 390×280 band — 3D pot turning slowly, as if shown by hand */}
       <div className="relative -mx-[20px] mt-[20px] h-[280px] shrink-0">
-        <img
-          src={shadow}
-          alt=""
-          width={261}
-          height={109}
-          className="absolute top-[170px] left-[calc(50%-131px)] max-w-none"
-        />
-        <img
-          src={pot}
-          alt="Cream ceramic cooking pot with beech-wood knob"
-          className="absolute top-[calc(50%+0.5px)] left-1/2 h-[245px] w-[358px] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover"
-        />
+        <PotViewer color={color} active={active} />
       </div>
 
       <div className="mt-[20px] flex w-[349px] max-w-full flex-col gap-[2px] tracking-[-0.24px] text-[rgba(58,58,58,0.7)]">
