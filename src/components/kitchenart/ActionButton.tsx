@@ -7,9 +7,10 @@ type ActionButtonProps = {
   en: string
   ko: string
   onClick?: () => void
+  pulse?: boolean
 }
 
-export function ActionButton({ variant, en, ko, onClick }: ActionButtonProps) {
+export function ActionButton({ variant, en, ko, onClick, pulse }: ActionButtonProps) {
   const solid = variant === "solid"
   return (
     <button
@@ -18,6 +19,7 @@ export function ActionButton({ variant, en, ko, onClick }: ActionButtonProps) {
       className={cn(
         "flex h-[48px] w-full items-center justify-between rounded-[6px] pr-[16px] pl-[20px] text-[14px] tracking-[-0.28px] transition-opacity active:opacity-80",
         solid ? "bg-[#222] text-[#f5f6ee]" : "border border-[#5c5c5c] text-[#222]",
+        pulse && "pulse",
       )}
     >
       <span className="whitespace-nowrap">

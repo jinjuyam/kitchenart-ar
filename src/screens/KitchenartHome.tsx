@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import line from "@/assets/kitchenart/line.svg"
 import logo from "@/assets/kitchenart/logo-small.svg"
 import { ActionButton } from "@/components/kitchenart/ActionButton"
-import { PotViewer } from "@/components/kitchenart/PotViewer"
+import { ArViewer, type ArHandle } from "@/components/kitchenart/ArViewer"
+import { SpinViewer } from "@/components/kitchenart/SpinViewer"
 import { cn } from "@/lib/utils"
 
 const COLORS = [
@@ -14,6 +15,16 @@ const COLORS = [
 
 export function KitchenartHome({ onViewDetails, active }: { onViewDetails: () => void; active: boolean }) {
   const [color, setColor] = useState<(typeof COLORS)[number]["name"]>("Cream")
+  const ar = useRef<ArHandle>(null)
+  const [arNotice, setArNotice] = useState(false)
+  const [arPulse, setArPulse] = useState(false)
+
+  // poster QR (?ar=1): pulse the AR button twice, 1.6 s after the home appears (after the splash)
+  useEffect(() => {
+    if (!active || new URLSearchParams(location.search).get("ar") !== "1") return
+    const t = setTimeout(() => setArPulse(true), 1600)
+    return () => clearTimeout(t)
+  }, [active])
 
   return (
     <div className="relative flex h-full flex-col overflow-y-auto bg-[#eae8e3] px-[20px] pt-[44px] pb-[30px] text-[#231815]">
@@ -23,9 +34,9 @@ export function KitchenartHome({ onViewDetails, active }: { onViewDetails: () =>
         Cooking Pot
       </h1>
 
-      {/* product visual: 390×280 band — 3D pot turning slowly, as if shown by hand */}
+      {/* product visual: 390×280 band — 360° photo turntable (180 frames, 2° apart) */}
       <div className="relative -mx-[20px] mt-[20px] h-[280px] shrink-0">
-        <PotViewer color={color} active={active} />
+        <SpinViewer active={active} />
       </div>
 
       <div className="mt-[20px] flex w-[349px] max-w-full flex-col gap-[2px] tracking-[-0.24px] text-[rgba(58,58,58,0.7)]">
@@ -66,7 +77,18 @@ export function KitchenartHome({ onViewDetails, active }: { onViewDetails: () =>
       <div className="min-h-[24px] flex-1" />
 
       <div className="flex flex-col gap-[12px]">
-        <ActionButton variant="solid" en="Try in AR" ko="내 주방에 놓아보기" />
+        <ActionButton
+          variant="solid"
+          en="Try in AR"
+          ko="내 주방에 놓아보기"
+          onClick={() => setArNotice(!ar.current?.open())}
+          pulse={arPulse}
+        />
+        {arNotice && (
+          <p className="text-center font-sans text-[12px] leading-[16px] text-[rgba(58,58,58,0.7)]">
+            AR은 휴대폰에서 열어주세요. (안드로이드 크롬 · 아이폰 사파리)
+          </p>
+        )}
         <ActionButton variant="outline" en="View details" ko="상세보기" onClick={onViewDetails} />
       </div>
 
@@ -74,6 +96,8 @@ export function KitchenartHome({ onViewDetails, active }: { onViewDetails: () =>
         <span>Modern basics for everyday cooking</span>
         <span>@2026</span>
       </footer>
+
+      <ArViewer ref={ar} />
     </div>
   )
 }

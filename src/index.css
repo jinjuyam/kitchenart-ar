@@ -17,30 +17,48 @@
   background-size: 24px 24px;
 }
 
-/* Kitchenart: 3D pot (model-viewer) in the home product band */
-.pot-viewer {
-  display: block;
+/* Kitchenart: 360° photo turntable in the home product band (from Kitchenart_main_360/index.html) */
+.spin {
+  position: relative;
   width: 100%;
   height: 100%;
-  background: transparent;
-  --poster-color: transparent;
-  --progress-bar-color: transparent; /* the poster already shows the pot while loading */
-  --progress-bar-height: 0px;
-  /* entrance: fade in + rise 8px (.is-in added by potMotion) */
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.7s ease-out, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   touch-action: pan-y; /* vertical swipes scroll; horizontal drags turn the pot */
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
 }
-.pot-viewer.is-in { opacity: 1; transform: none; }
-.pot-viewer.is-dragging { cursor: grabbing; }
-.pot-viewer::part(default-ar-button) { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .pot-viewer { opacity: 1; transform: none; transition: none; }
+.spin.dragging { cursor: grabbing; }
+.spin img,
+.spin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
+.spin canvas { opacity: 0; transform: translateY(8px); transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.spin.ready canvas { opacity: 1; transform: none; }
+.spin.ready img { opacity: 0; transition: opacity 0.6s ease; }
+.spin .hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: 11px;
+  color: #5e5b55;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.spin.ready .hint { opacity: 1; }
+.spin.touched .hint { opacity: 0; }
+
+/* AR-only 3D model: never visible on the page */
+#ar { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* poster QR (?ar=1): the AR button pulses twice */
+@keyframes arPulse { 0% { box-shadow: 0 0 0 0 rgba(30, 28, 25, 0.28); } 100% { box-shadow: 0 0 0 16px rgba(30, 28, 25, 0); } }
+.pulse { animation: arPulse 1.2s ease-out 2; }
 
 .no-scrollbar {
   scrollbar-width: none;
