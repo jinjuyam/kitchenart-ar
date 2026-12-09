@@ -1,19 +1,23 @@
 import { useEffect, useRef } from "react"
 
+import { SETS, type ColorKey } from "@/components/kitchenart/colorSets"
+
 /**
  * 360° turntable of photos, ported as-is from Kitchenart_main_360/index.html.
  * One canvas, only the nearest frame is drawn (no cross-fade, so the logo never doubles).
- * Frames: public/frames/f_000.webp … f_358.webp (2° apart, transparent WebP).
+ * Frames: public/frames/ (Cream) and public/frames_sage/ (Sage), f_000.webp … f_358.webp
+ * (2° apart, transparent WebP). Only Cream loads at first; a set loads the first time its chip is picked.
  *
  * `active` is the only addition: the home sits under the splash / detail page, so the
  * entrance and the rotation wait until it is on screen (like the IntersectionObserver pause).
+ * `color` replaces the reference's chip click handler (the chips live in KitchenartHome).
  */
 const FRAMES = 180 // 2° apart (60 renders + 120 in-between photos)
 const STEP = 360 / FRAMES
 const SEC_PER_TURN = 20 // about 20 s per turn
 const BASE = import.meta.env.BASE_URL
 
-const src = (i: number) => `${BASE}frames/f_${String(i * STEP).padStart(3, "0")}.webp`
+const src = (i: number, dir = "frames") => `${BASE}${dir}/f_${String(i * STEP).padStart(3, "0")}.webp`
 
 // a bit slower at the front, a bit faster at the sides/back (70% – 120%)
 const speedAt = (a: number) => {
@@ -21,12 +25,13 @@ const speedAt = (a: number) => {
   return 0.95 - 0.25 * Math.cos(rad)
 }
 
-export function SpinViewer({ active }: { active: boolean }) {
+export function SpinViewer({ active, color }: { active: boolean; color: ColorKey }) {
   const spinRef = useRef<HTMLDivElement>(null)
   const posterRef = useRef<HTMLImageElement>(null)
   const cvRef = useRef<HTMLCanvasElement>(null)
   const activeRef = useRef(active)
   const startRef = useRef<() => void>(() => {})
+  const pickRef = useRef<(key: ColorKey) => void>(() => {})
 
   useEffect(() => {
     const spin = spinRef.current!
@@ -34,7 +39,11 @@ export function SpinViewer({ active }: { active: boolean }) {
     const poster = posterRef.current!
     const ctx = cv.getContext("2d")!
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const imgs: HTMLImageElement[] = new Array(FRAMES)
+    // photo sets per color (reference: SETS[key].imgs); only Cream loads at first
+    let color: ColorKey = "cream"
+    let imgs: HTMLImageElement[] = new Array(FRAMES)
+    const setImgs: Partial<Record<ColorKey, HTMLImageElement[]>> = { cream: imgs }
+    let prevImgs: HTMLImageElement[] | null = null
     let loaded = 0
     let disposed = false
     let raf = 0
@@ -57,7 +66,9 @@ export function SpinViewer({ active }: { active: boolean }) {
     function draw(a: number) {
       const i0 = ((Math.round(a / STEP) % FRAMES) + FRAMES) % FRAMES
       if (i0 === lastDrawn) return // same photo: don't redraw
-      const a0 = imgs[i0]
+      let a0: HTMLImageElement | undefined = imgs[i0]
+      // the new color's photo hasn't arrived yet: keep showing the previous color's photo for now
+      if (!a0 || !a0.complete || !a0.naturalWidth) a0 = prevImgs?.[i0]
       if (!a0 || !a0.complete || !a0.naturalWidth) return
       const s = Math.min(cv.width / a0.naturalWidth, cv.height / a0.naturalHeight)
       const w = a0.naturalWidth * s
@@ -181,6 +192,36 @@ export function SpinViewer({ active }: { active: boolean }) {
       imgs[i] = im
     })
 
+    // color sets (reference: loadSet + the chip click handler)
+    function loadSet(key: ColorKey) {
+      const have = setImgs[key]
+      if (have) return have
+      const set = new Array<HTMLImageElement>(FRAMES)
+      setImgs[key] = set
+      order.forEach((i) => {
+        const im = new Image()
+        im.decoding = "async"
+        im.onload = () => {
+          if (disposed) return
+          if (color === key) {
+            lastDrawn = -1
+            draw(angle)
+          }
+        }
+        im.src = src(i, SETS[key].dir)
+        set[i] = im
+      })
+      return set
+    }
+    pickRef.current = (key) => {
+      if (key === color) return
+      prevImgs = imgs
+      color = key
+      imgs = loadSet(key)
+      lastDrawn = -1
+      draw(angle)
+    }
+
     return () => {
       disposed = true
       cancelAnimationFrame(raf)
@@ -191,7 +232,7 @@ export function SpinViewer({ active }: { active: boolean }) {
       spin.removeEventListener("pointermove", onMove)
       spin.removeEventListener("pointerup", end)
       spin.removeEventListener("pointercancel", end)
-      imgs.forEach((im) => im && (im.onload = null))
+      Object.values(setImgs).forEach((set) => set?.forEach((im) => im && (im.onload = null)))
     }
   }, [])
 
@@ -200,12 +241,16 @@ export function SpinViewer({ active }: { active: boolean }) {
     if (active) startRef.current()
   }, [active])
 
+  useEffect(() => {
+    pickRef.current(color)
+  }, [color])
+
   return (
     <div
       ref={spinRef}
       className="spin"
       role="img"
-      aria-label="키친아트 크림 세라믹 냄비, 드래그해서 돌려보기"
+      aria-label="키친아트 세라믹 냄비, 드래그해서 돌려보기"
     >
       <img ref={posterRef} src={src(0)} alt="" />
       <canvas ref={cvRef} />

@@ -1,12 +1,12 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Group 25">
-<circle id="Ellipse 5" cx="14" cy="14" r="14" fill="url(#paint0_radial_0_109)" fill-opacity="0.2"/>
+<circle id="Ellipse 5" cx="14" cy="14" r="14" fill="url(#paint0_radial_0_4)" fill-opacity="0.3"/>
 <g id="lucide/x">
-<path id="Vector" d="M17.5 10.5L10.5 17.5M10.5 10.5L17.5 17.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#F5E9DC"/>
+<path id="Vector" d="M17.5 10.5L10.5 17.5M10.5 10.5L17.5 17.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
 </g>
 </g>
 <defs>
-<radialGradient id="paint0_radial_0_109" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14 7.68627) rotate(90) scale(20.3137)">
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(14 7.68627) rotate(90) scale(20.3137)">
 <stop stop-color="white"/>
 <stop offset="1" stop-color="#E1E1E1"/>
 </radialGradient>

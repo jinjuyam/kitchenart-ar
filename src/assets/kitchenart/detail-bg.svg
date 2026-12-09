@@ -1,9 +1,9 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="390" height="2028" viewBox="0 0 390 2028" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Rectangle 5" filter="url(#filter0_n_0_114)">
-<path d="M0 0H390V2028H0V0Z" fill="#697254"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="390" height="2042" viewBox="0 0 390 2042" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Rectangle 5" filter="url(#filter0_n_0_23)">
+<path d="M0 0H390V2042H0V0Z" fill="#504B45"/>
 </g>
 <defs>
-<filter id="filter0_n_0_114" x="0" y="0" width="390" height="2028" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_n_0_23" x="0" y="0" width="390" height="2042" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
 <feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="8179" />
@@ -20,7 +20,7 @@
 <feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
 <feFlood flood-color="rgba(255, 255, 255, 0.05)" result="color2Flood" />
 <feComposite operator="in" in2="noise2Clipped" in="color2Flood" result="color2" />
-<feMerge result="effect1_noise_0_114">
+<feMerge result="effect1_noise_0_23">
 <feMergeNode in="shape" />
 <feMergeNode in="color1" />
 <feMergeNode in="color2" />

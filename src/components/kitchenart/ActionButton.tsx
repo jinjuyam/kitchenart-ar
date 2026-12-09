@@ -17,7 +17,7 @@ export function ActionButton({ variant, en, ko, onClick, pulse }: ActionButtonPr
       type="button"
       onClick={onClick}
       className={cn(
-        "flex h-[48px] w-full items-center justify-between rounded-[6px] pr-[16px] pl-[20px] text-[14px] tracking-[-0.28px] transition-opacity active:opacity-80",
+        "flex h-[52px] w-full items-center justify-between rounded-[6px] pr-[16px] pl-[20px] text-[14px] tracking-[-0.28px] transition-opacity active:opacity-80",
         solid ? "bg-[#222] text-[#f5f6ee]" : "border border-[#5c5c5c] text-[#222]",
         pulse && "pulse",
       )}
@@ -28,7 +28,7 @@ export function ActionButton({ variant, en, ko, onClick, pulse }: ActionButtonPr
         <span className="font-sans leading-[16px] font-medium">{ko}</span>
       </span>
       {/* lucide/move-left rotated 180° in the design */}
-      <img src={solid ? arrowLight : arrowDark} alt="" width={20} height={20} className="rotate-180" />
+      <img src={solid ? arrowLight : arrowDark} alt="" width={20} height={21.6667} className="rotate-180" />
     </button>
   )
 }

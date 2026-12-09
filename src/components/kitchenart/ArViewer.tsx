@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react"
 
+import { SETS, type ColorKey } from "@/components/kitchenart/colorSets"
+
 // model-viewer is loaded by the <script> tag in index.html (same as Kitchenart_main_360/index.html)
 type ModelViewer = HTMLElement & { canActivateAR: boolean; activateAR: () => Promise<void> }
 
@@ -14,7 +16,7 @@ export type ArHandle = {
  * Hidden <model-viewer id="ar"> used only for "Try in AR".
  * Attributes copied as-is from Kitchenart_main_360/index.html; only the file paths point at public/.
  */
-export const ArViewer = forwardRef<ArHandle>(function ArViewer(_, ref) {
+export const ArViewer = forwardRef<ArHandle, { color: ColorKey }>(function ArViewer({ color }, ref) {
   const hostRef = useRef<HTMLDivElement>(null)
   const mvRef = useRef<ModelViewer | null>(null)
 
@@ -42,6 +44,14 @@ export const ArViewer = forwardRef<ArHandle>(function ArViewer(_, ref) {
       mvRef.current = null
     }
   }, [])
+
+  // chip picked: AR opens the model in that color (reference: src / ios-src set on chip click)
+  useEffect(() => {
+    const mv = mvRef.current
+    if (!mv) return
+    mv.setAttribute("src", `${BASE}${SETS[color].glb}`)
+    mv.setAttribute("ios-src", `${BASE}${SETS[color].usdz}`)
+  }, [color])
 
   useImperativeHandle(ref, () => ({
     open() {
